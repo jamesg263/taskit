@@ -1,0 +1,52 @@
+/* switchflow sign-in and sign-up: midnight ink, azure and vermilion, calm motion */
+:root{--ink:#0b0b0f;--ink-2:#0e1628;--azure:#8b5cf6;--azure-2:#a78bfa;--vermilion:#ff2e93;--vermilion-2:#ff5c7a;--line:rgba(255,255,255,.09);--glass:rgba(17,26,48,.72)}
+html,body{background:var(--ink)!important;color-scheme:dark}
+body{position:relative;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:-15%;z-index:-2;pointer-events:none;
+  background:radial-gradient(620px 460px at 12% 14%,rgba(139,92,246,.30),transparent 62%),radial-gradient(560px 440px at 94% 92%,rgba(255,46,147,.24),transparent 62%),radial-gradient(380px 300px at 62% 38%,rgba(139,92,246,.10),transparent 70%);
+  animation:ink-drift 26s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 78%);mask-image:radial-gradient(ellipse at center,#000 30%,transparent 78%)}
+@keyframes ink-drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(2.5%,-2%,0) scale(1.05)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* the sign-in panel */
+.card{background:linear-gradient(180deg,rgba(20,31,58,.86),rgba(10,15,31,.92))!important;border:1px solid var(--line)!important;border-radius:26px!important;box-shadow:0 40px 90px -30px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.06)!important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);animation:rise .8s var(--ease) both}
+.view{animation:rise .6s var(--ease) both}
+.card h1{letter-spacing:-.02em}
+
+/* fields */
+.field input{transition:border-color .25s ease,box-shadow .25s ease,background .25s ease!important}
+.field input:focus{border-color:var(--azure)!important;box-shadow:0 0 0 4px rgba(139,92,246,.22)!important;outline:none}
+
+/* buttons */
+.btn{background:linear-gradient(135deg,var(--vermilion),var(--vermilion-2))!important;box-shadow:0 16px 34px -14px rgba(255,46,147,.75)!important;transition:transform .25s var(--ease),box-shadow .35s ease,filter .3s ease!important;border-radius:14px!important}
+.btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 20px 40px -14px rgba(255,46,147,.85)!important}
+.btn:active:not(:disabled){transform:scale(.985)}
+.btn:focus-visible,.link:focus-visible,.alt button:focus-visible{outline:2px solid var(--azure);outline-offset:3px}
+.btn.success{background:linear-gradient(135deg,#22c55e,#16a34a)!important}
+
+/* the Google button and the divider */
+.alt{animation:rise .7s .12s var(--ease) both}
+.alt-or{display:flex;align-items:center;gap:12px;color:#7d8aa6;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;margin:6px 0 2px}
+.alt-or::before,.alt-or::after{content:"";flex:1;height:1px;background:var(--line)}
+#alt-google{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:50px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:#f4f7fc;color:#0b0b0f;font:600 .95rem Inter,system-ui,sans-serif;cursor:pointer;transition:transform .25s var(--ease),box-shadow .3s ease,background .25s ease}
+#alt-google:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 30px -14px rgba(139,92,246,.6);background:#fff}
+#alt-google:active:not(:disabled){transform:scale(.985)}
+#alt-google:disabled{opacity:.6;cursor:default}
+.alt-msg{min-height:1.2em;margin:4px 0 0;font-size:.86rem;text-align:center;color:#ff8a6e;line-height:1.5}
+.alt-note{margin:8px 0 0;font-size:.78rem;line-height:1.55;color:#7d8aa6;text-align:center}
+.alt-note a{color:var(--azure-2)}
+
+/* hero panel */
+.hero{background:transparent!important;border-right:1px solid var(--line)}
+.hero h2,.hero-main h2{background:linear-gradient(120deg,#ffffff 30%,var(--azure-2) 70%,var(--vermilion-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.feats li,.lead{animation:rise .7s var(--ease) both}
+.feats li:nth-child(2){animation-delay:.08s}.feats li:nth-child(3){animation-delay:.16s}
+.blob{filter:blur(70px);opacity:.55;animation:ink-drift 18s ease-in-out infinite alternate}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+/* the "keep me signed in" box */
+.remember input:checked+.box,.remember input:checked + span.box{background:linear-gradient(135deg,var(--vermilion),var(--vermilion-2))!important;border-color:transparent!important}

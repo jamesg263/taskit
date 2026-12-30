@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <title>Task Management</title>
+  <style>
+    
+    body {
+      
+      font-family: Arial, sans-serif;
+      background-color: #121212;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      
+    }
+    h1, h2 {
+      color: #ffffff;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      width: 100%;
+      max-width: 400px;
+    }
+    li {
+      margin: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #1e1e1e;
+      padding: 8px 12px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+    li.bought span {
+      text-decoration: line-through;
+      color: #888888;
+      opacity: 0.7;
+    }
+    input[type="checkbox"] {
+      margin-right: 10px;
+      transform: scale(1.2);
+    }
+    input[type="text"] {
+      padding: 8px;
+      width: 150px;
+      border-radius: 5px;
+      border: none;
+      margin-right: 10px;
+    }
+    input{
+      border: 1.2px solid black;
+    }
+    button {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      background-color: #0ff207;
+      color: #121212;
+      font-weight: bold;
+      font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    }
+    button.delete-btn {
+      background-color: #ff4444;
+      color: #fff;
+      margin-left: 10px;
+    }
+    .section {
+      margin-top: 20px;
+      width: 100%;
+      max-width: 400px;
+    }
+    body.light {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+body.light h1, 
+body.light h2 {
+  color: #000000;
+}
+
+body.light li {
+  background-color: #f0f0f0;
+  color: #000000;
+}
+
+body.light .delete-btn {
+  background-color: #ff4444;
+}
+
+.toggle-btn {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  background-color: transparent;
+  color: #121212;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  z-index: 999;
+}
+footer {
+      margin-top: 100px;
+      font-size: 14px;
+      color: #888888;
+    }
+#greeting-box {
+  margin-bottom: 20px;
+}
+
+#greeting-box input {
+  padding: 8px;
+  border-radius: 5px;
+  border: none;
+  margin-right: 10px;
+}
+
+#greetingText {
+  text-align: left; /* Align greeting to the left */
+font-size: 22px;
+font-weight: bold;
+margin-bottom: 20px;
+}
+
+  </style>
+</head>
+<body>
+ 
+
+
+  <nav>
+    <button id="themeToggle" class="toggle-btn">☀️</button>
+  </nav>
+  <h1>Task Management</h1>
+
+  <div>
+    <input type="text" id="new-item" style="border: 1px solid black;" placeholder="Add a new Task">
+    <button onclick="addItem()" >Add Task</button>
+  </div>
+
+  <div class="section">
+    <h2>Pending Tasks</h2>
+    <ul id="shopping-list"></ul>
+  </div>
+
+  <div class="section">
+    <h2>Executed Tasks<h2>
+    <ul id="bought-list"></ul>
+  </div>
+  <button id="logout-btn">Logout</button>
+  <footer>
+
+    <p>&copy; 2025 James G. All Rights Reserved</p>
+
+    </footer>
+  <script>
+   const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "SENDER_ID",
+  appId: "APP_ID"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+// Logout
+document.getElementById("logout-btn").addEventListener("click", () => {
+  auth.signOut().then(() => window.location.href = "login.html");
+});
+
+
+// Protect page & load tasks
+auth.onAuthStateChanged(user => {
+  if(!user) window.location.href = "login.html";
+  else loadTasks();
+});
+   
+
+
+    // Logout button functionality
+    const logoutBtn = document.getElementById("logout-btn");
+    logoutBtn.addEventListener("click", () => {
+      auth.signOut()
+        .then(() => {
+          // Successfully logged out, redirect
+          window.location.href = "login.html"; // replace with your login page filename
+        })
+        .catch(error => {
+          console.error("Error logging out:", error);
+        });
+    });
+
+
+
+    // THEME TOGGLE LOGIC
+const themeToggle = document.getElementById('themeToggle');
+
+// Load saved theme
+let savedTheme = localStorage.getItem('theme') || 'dark';
+document.body.classList.add(savedTheme);
+
+updateButtonText();
+
+// When toggle button is clicked
+themeToggle.addEventListener('click', () => {
+  if (document.body.classList.contains('dark')) {
+    document.body.classList.replace('dark', 'light');
+    localStorage.setItem('theme', 'light');
+  } else {
+    document.body.classList.replace('light', 'dark');
+    localStorage.setItem('theme', 'dark');
+  }
+  updateButtonText();
+});
+
+function updateButtonText() {
+  if (document.body.classList.contains('dark')) {
+    themeToggle.textContent = "☀️";
+  } else {
+    themeToggle.textContent = "🌙";
+  }
+}
+
+    let shoppingItems = JSON.parse(localStorage.getItem('shoppingItems')) || [
+     
+    ];
+
+    const shoppingList = document.getElementById('shopping-list');
+    const boughtList = document.getElementById('bought-list');
+
+    function saveItems() {
+      localStorage.setItem('shoppingItems', JSON.stringify(shoppingItems));
+    }
+
+    function renderList() {
+      shoppingList.innerHTML = '';
+      boughtList.innerHTML = '';
+
+      shoppingItems.forEach((item, index) => {
+        const li = document.createElement('li');
+        if (item.bought) li.classList.add('bought');
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = item.bought;
+        checkbox.onchange = () => {
+          shoppingItems[index].bought = checkbox.checked;
+          saveItems();
+          renderList();
+        };
+
+        const text = document.createElement('span');
+        text.textContent = item.name;
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.classList.add('delete-btn');
+        deleteBtn.onclick = () => {
+          shoppingItems.splice(index, 1);
+          saveItems();
+          renderList();
+        };
+
+        li.appendChild(checkbox);
+        li.appendChild(text);
+        li.appendChild(deleteBtn);
+
+        if (item.bought) {
+          boughtList.appendChild(li);
+        } else {
+          shoppingList.appendChild(li);
+        }
+      });
+    }
+
+    function addItem() {
+      const newItemInput = document.getElementById('new-item');
+      const itemName = newItemInput.value.trim();
+      if (itemName === '') return;
+
+      shoppingItems.push({name: itemName, bought: false});
+      newItemInput.value = '';
+      saveItems();
+      renderList();
+    }
+
+    renderList();
+
+firebase.auth().onAuthStateChanged(user => {
+  if (!user) {
+    // User not logged in, redirect to login page
+    window.location.href = "Login.html"; // replace with your login page filename
+  }
+});
+  </script>
+</body>
+</html>

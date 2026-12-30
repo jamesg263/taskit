@@ -1,0 +1,101 @@
+/* switchflow motion + polish. Load last. */
+:root{--fx-ease:cubic-bezier(.22,1,.36,1);--fx-spring:cubic-bezier(.34,1.56,.64,1)}
+
+/* page and list entrances */
+[id^="page-"]:not([hidden]){animation:fx-page .45s var(--fx-ease)}
+@keyframes fx-page{from{opacity:0;translate:0 14px}}
+
+/* cards, rows, buttons */
+.card,li.task{transition:translate .3s var(--fx-ease),box-shadow .3s,border-color .3s}
+@media (hover:hover){.card:hover,li.task:hover{translate:0 -2px;box-shadow:0 16px 34px -22px rgba(0,0,0,.45)}}
+.btn,.chip,.chip-btn,.icon-btn,.nav-item,.bn-item{transition:scale .2s var(--fx-spring),background-color .2s,color .2s,box-shadow .25s}
+.btn:active,.chip:active,.chip-btn:active,.icon-btn:active,.bn-item:active{scale:.94}
+
+/* Remove all shadows from the AI textarea + its wrapper */
+.ai-input,
+.ai-input:focus-within,
+.ai-input textarea,
+.ai-input textarea:focus,
+.ai-dock .composer,
+.ai-dock .composer:focus-within,
+.ai-dock .ai-input.composer,
+.ai-dock .ai-input.composer:focus-within {
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+  filter: none !important;
+  background-color: var(--card) !important;
+}
+/* toggle squash */
+.fx-squash{animation:fx-squash .45s var(--fx-ease)}
+@keyframes fx-squash{35%{scale:1.14 .84}65%{scale:.95 1.05}}
+
+/* tap pill glide */
+.fx-glide{position:relative;isolation:isolate}
+.fx-pill{position:absolute;left:0;top:0;z-index:-1;border-radius:999px;background:var(--accent-dim);pointer-events:none;transition:translate .42s var(--fx-spring),width .42s var(--fx-ease),height .42s var(--fx-ease)}
+
+/* skeleton handoff */
+ul.fx-loading::before{content:"";display:block;height:176px;border-radius:14px;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%) 0 0/220% 100%,repeating-linear-gradient(var(--hover) 0 50px,transparent 50px 63px);animation:fx-shimmer 1.2s linear infinite}
+@keyframes fx-shimmer{to{background-position:-220% 0,0 0}}
+ul.fx-ready>li{animation:fx-page .4s var(--fx-ease) backwards}
+
+/* button to progress */
+.btn.fx-busy{position:relative;overflow:hidden}
+.btn.fx-busy::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;transform-origin:left;animation:fx-progress 8s var(--fx-ease) forwards}
+@keyframes fx-progress{from{transform:scaleX(0)}to{transform:scaleX(.92)}}
+
+/* origin-aware pop-ups */
+.fx-pop{animation:fx-pop .38s var(--fx-ease)}
+@keyframes fx-pop{from{opacity:0;scale:.6}}
+
+/* mobile */
+@media (max-width:900px){
+ img,svg,canvas{max-width:100%}
+ .main{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+ .toast{bottom:calc(88px + env(safe-area-inset-bottom))!important}
+ .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+ .chips>*{flex:none}
+ .detail-body{overscroll-behavior:contain;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+ button,a,label{touch-action:manipulation}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* phone header and task tabs */
+@media (max-width:900px){
+ .topbar{gap:8px;align-items:center}
+ .tb-text{flex:1;min-width:0}
+ .tb-text h1{font-size:1.6rem}
+ .tb-text p{font-size:.82rem;line-height:1.4}
+ .tb-actions{display:flex;flex:none;gap:2px}
+ .tb-actions .icon-btn{width:40px;min-width:40px;height:40px;min-height:40px}
+ .seg-tabs button{white-space:nowrap;min-width:0;padding:10px 2px;gap:5px;font-size:.8rem;overflow-wrap:normal}
+ .seg-tabs i{flex:none;padding:1px 6px}
+}
+
+/* header redesign */
+.topbar h1{font-weight:800;letter-spacing:-.04em;background:linear-gradient(100deg,var(--text-color) 55%,var(--accent));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+@media (max-width:900px){
+ .topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:4px;align-items:center;border-bottom:1px solid var(--border);border-radius:0 0 24px 24px;box-shadow:0 14px 30px -24px rgba(0,0,0,.6)}
+ .tb-text{display:contents}
+ .tb-text h1{grid-area:1/1;margin:0;font-size:1.85rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .tb-actions{grid-area:1/2;gap:6px}
+ .tb-actions .icon-btn{border-radius:14px;background:color-mix(in srgb,var(--text-color) 8%,transparent);border:1px solid var(--border)}
+ .tb-text p{grid-area:2/1/3/3;margin:0;font-size:.8rem;opacity:.8}
+}
+
+/* dark mode wipe (theme changes) */
+::view-transition-old(root){animation:none}
+::view-transition-new(root){animation:fx-wipe .65s var(--fx-ease)}
+@keyframes fx-wipe{from{clip-path:circle(0 at var(--fx-x) var(--fx-y))}to{clip-path:circle(150% at var(--fx-x) var(--fx-y))}}
+
+/* check mark draw */
+.check.fx-draw{animation:fx-ring .5s var(--fx-spring)}
+.check.fx-draw svg path{stroke-dasharray:24;animation:fx-draw .4s .08s var(--fx-ease) both}
+@keyframes fx-draw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes fx-ring{40%{box-shadow:0 0 0 8px var(--accent-dim)}}
+
+/* drag lift */
+li.task.dragging{opacity:.95;scale:1.03;rotate:1deg;box-shadow:0 24px 44px -18px rgba(0,0,0,.6);border-color:var(--accent)}
+
+/* toast stack */
+.toast{transition:translate .35s var(--fx-spring),opacity .3s;animation:fx-toast .35s var(--fx-spring)}
+@keyframes fx-toast{from{opacity:0;scale:.85}}

@@ -1,0 +1,124 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // A JPEG data URL (starts with the JPEG magic bytes) under 900 KB
+    function isJpeg(v) {
+      return v is string && v.size() > 27 && v.size() <= 900000
+        && v[0:27] == 'data:image/jpeg;base64,/9j/';
+    }
+
+    // Paid-up Business account (required for chat).
+    // Every paid plan is Business in the app. 'pro' is accepted only for subscriptions
+    // written by an older payment webhook before Pro was folded into Business.
+    function isBusiness() {
+      let subPath = /databases/$(database)/documents/users/$(request.auth.uid)/meta/subscription;
+      return isSignedIn()
+        && exists(subPath)
+        && get(subPath).data.plan in ['business', 'pro']
+        && get(subPath).data.currentPeriodEnd is timestamp
+        && get(subPath).data.currentPeriodEnd > request.time;
+    }
+
+    function isChatMember(chatId) {
+      return isSignedIn() && request.auth.uid in chatId.split('_');
+    }
+
+    // ---------------- USER DATA ----------------
+
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+
+      // Pictures: owner only, re-saved JPEG only, size capped. No update, so an upload can't be overwritten.
+      match /uploads/{uploadId} {
+        allow create: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['image'])
+          && isJpeg(request.resource.data.image);
+        allow delete: if isOwner(userId);
+      }
+
+      match /meta/wallpaper {
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['uploadId', 'updatedAt'])
+          && request.resource.data.uploadId is string
+          && request.resource.data.uploadId.size() <= 64;
+      }
+
+      match /meta/profile {
+        allow create, update: if isOwner(userId)
+          && (request.resource.data.get('photo', '') == '' || isJpeg(request.resource.data.photo));
+      }
+
+      // Tasks, notes, passwords, contacts, settings, vault
+      match /{col}/{id} {
+        allow read: if isOwner(userId);
+        // Only the billing Worker (Admin SDK) may create or update /users/{uid}/meta/subscription
+        allow write: if isOwner(userId) && col != 'uploads' && !(col == 'meta' && id in ['subscription', 'wallpaper', 'profile']);
+      }
+
+      match /{col}/{id}/{rest=**} {
+        allow read, write: if isOwner(userId) && col != 'meta' && col != 'uploads';
+      }
+
+      // Allows a user to delete their own subscription record during account deletion
+      match /meta/{metaId} {
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // ---------------- CHAT ----------------
+
+    // Exact-email lookup only (no collection listing)
+    match /directory/{email} {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create, update: if isSignedIn()
+        && request.auth.token.email != null
+        && email == request.auth.token.email.lower()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == email;
+      allow delete: if isSignedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // One document per pair of users: id = "<uidA>_<uidB>" (sorted)
+    match /chats/{chatId} {
+      allow read: if isSignedIn()
+        && request.auth.uid in resource.data.participants;
+
+      allow create: if isBusiness()
+        && isChatMember(chatId)
+        && request.resource.data.participants is list
+        && request.resource.data.participants.size() == 2
+        && request.resource.data.participants[0] < request.resource.data.participants[1]
+        && chatId == request.resource.data.participants[0] + '_' + request.resource.data.participants[1];
+
+      // Prevent mutating participants or non-business users from updating chat metadata
+      allow update: if isBusiness()
+        && isSignedIn()
+        && request.auth.uid in resource.data.participants
+        && request.resource.data.participants == resource.data.participants;
+
+      match /messages/{msgId} {
+        allow read: if isChatMember(chatId);
+
+        allow create: if isBusiness()
+          && isChatMember(chatId)
+          && request.resource.data.from == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000;
+
+        // Messages are immutable after sending (adjust if you support edits/deletes)
+        allow update, delete: if false;
+      }
+    }
+  }
+}

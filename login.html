@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Log in · switchflow</title>
+<meta name="description" content="switchflow: add, plan and track your tasks, notes and settings in one place.">
+<meta property="og:title" content="Log in · switchflow">
+<meta property="og:description" content="switchflow: add, plan and track your tasks, notes and settings in one place.">
+<meta property="og:image" content="https://jgn-263.web.app/feature-graphic-1024x500.png">
+<meta property="og:url" content="https://jgn-263.web.app/login.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20viewBox=%220%200%2064%2064%22%20xmlns=%22http://www.w3.org/2000/svg%22%20aria-hidden=%22true%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2216%22%20fill=%22%2316161c%22/%3E%3Crect%20x=%229.5%22%20y=%2221.5%22%20width=%2245%22%20height=%2221%22%20rx=%2210.5%22%20fill=%22none%22%20stroke=%22%23fff%22%20stroke-width=%223.4%22/%3E%3Cpath%20d=%22M16.5%2032h10%22%20stroke=%22%23ff2e93%22%20stroke-width=%223.4%22%20stroke-linecap=%22round%22/%3E%3Ccircle%20cx=%2244%22%20cy=%2232%22%20r=%227.6%22%20fill=%22%2316161c%22%20stroke=%22%23ff2e93%22%20stroke-width=%223.2%22/%3E%3Cpath%20d=%22M40.4%2032.3l2.6%202.7%204.9-5.5%22%20fill=%22none%22%20stroke=%22%23ff2e93%22%20stroke-width=%222.8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b0b0f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0b0b0f;--card:#14141a;--text:#ececf2;--dim:#9a9aaa;--border:rgba(255,255,255,.09);--accent:#ff2e93;--grad:linear-gradient(135deg,#ff2e93 0%,#ff5c7a 100%);--danger:#ff6b70;--danger-bg:rgba(255,107,112,.12);--success:#4ade80;--success-bg:rgba(74,222,128,.12);--warn:#f59e0b;--field:#1b1b23;--shadow:0 40px 90px -30px rgba(0,0,0,.85);--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;font-family:'Inter',Arial,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input{font-family:inherit}
+svg{display:block}
+a{color:var(--accent);font-weight:600;text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.auth{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(900px 520px at 8% -5%,rgba(255,46,147,.30),transparent 62%),radial-gradient(700px 520px at 100% 105%,rgba(139,92,246,.22),transparent 60%),#0e0e13;border-right:1px solid var(--border);color:#fff;padding:44px 56px;display:flex;flex-direction:column;justify-content:space-between;gap:30px}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.28;pointer-events:none;animation:float 16s ease-in-out infinite}
+.b1{width:380px;height:380px;background:#ff2e93;top:-120px;right:-80px}
+.b2{width:340px;height:340px;background:#8b5cf6;bottom:-120px;left:-100px;animation-delay:-5s}
+.b3{width:240px;height:240px;background:#ff7a45;top:40%;left:45%;animation-delay:-9s;opacity:.4}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-26px) scale(1.08)}66%{transform:translate(-24px,22px) scale(.94)}}
+.hero>*:not(.blob){position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{display:flex;filter:drop-shadow(0 10px 18px rgba(255,46,147,.4))}
+.logo svg{width:48px;height:48px}
+.wm{font-family:'Poppins','Inter',sans-serif;font-weight:700;font-size:1.9rem;letter-spacing:-.045em;line-height:1;color:#fff}
+.wm b{color:var(--accent);font-weight:700}
+.hero-main{max-width:520px}
+.hero h2{margin:0 0 14px;font-size:clamp(2rem,3.4vw,3rem);line-height:1.08;font-weight:800;letter-spacing:-.035em}
+.hero p.lead{margin:0 0 28px;font-size:1.05rem;line-height:1.55;opacity:.88;max-width:430px}
+.feats{list-style:none;margin:0 0 34px;padding:0;display:grid;gap:12px}
+.feats li{display:flex;align-items:center;gap:12px;font-weight:500;font-size:.95rem;opacity:0;animation:rise .7s var(--ease) forwards}
+.feats li:nth-child(1){animation-delay:.3s}.feats li:nth-child(2){animation-delay:.42s}.feats li:nth-child(3){animation-delay:.54s}
+.feats .tick{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.feats .tick svg{width:13px;height:13px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.mock-wrap{position:relative;max-width:390px}
+.mock{background:rgba(255,255,255,.07);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:18px;box-shadow:0 40px 70px -24px rgba(0,0,0,.7);animation:bob 7s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.mock-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;font-weight:700;font-size:.92rem}
+.mock-head span{font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.22)}
+.mk-row{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.94);color:#1b2030;border-radius:14px;padding:12px 14px;margin-bottom:9px;font-weight:600;font-size:.88rem}
+.mk-check{width:22px;height:22px;border-radius:50%;border:2px solid #c3c9da;position:relative;flex-shrink:0;animation:tick 9s infinite;animation-delay:var(--t)}
+.mk-check::after{content:"";position:absolute;left:5px;top:3px;width:6px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);opacity:0;animation:tickmark 9s infinite;animation-delay:var(--t)}
+.mk-text{animation:strike 9s infinite;animation-delay:var(--t)}
+.mk-tag{margin-left:auto;font-size:.64rem;font-weight:800;padding:2px 8px;border-radius:999px;background:#ffe3f1;color:#e11d7a}
+.mk-tag.l{background:#efe6ff;color:#8b5cf6}
+@keyframes tick{0%,8%{background:transparent;border-color:#c3c9da}14%,88%{background:linear-gradient(135deg,#ff2e93,#ff5c7a);border-color:transparent}94%,100%{background:transparent;border-color:#c3c9da}}
+@keyframes tickmark{0%,8%{opacity:0}14%,88%{opacity:1}94%,100%{opacity:0}}
+@keyframes strike{0%,8%{opacity:1;text-decoration:none}14%,88%{opacity:.5;text-decoration:line-through}94%,100%{opacity:1;text-decoration:none}}
+.fchip{position:absolute;display:flex;align-items:center;gap:8px;background:#fff;color:#1b2030;border-radius:14px;padding:9px 13px;font-size:.78rem;font-weight:700;box-shadow:0 18px 40px -14px rgba(20,20,80,.5);animation:bob 5s ease-in-out infinite}
+.fchip i{width:22px;height:22px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff}
+.fchip i svg{width:12px;height:12px}
+.fc1{right:-34px;top:-20px;animation-delay:-1.5s}.fc1 i{background:linear-gradient(135deg,#ff2e93,#ff5c7a)}
+.fc2{left:-30px;bottom:-18px;animation-delay:-3s}.fc2 i{background:#22c55e}
+.hero-foot{font-size:.78rem;opacity:.7}
+
+/* panel + card */
+.panel{display:flex;align-items:center;justify-content:center;padding:32px 24px;background:var(--bg)}
+.card{width:100%;max-width:440px;background:var(--card);border:1px solid var(--border);border-radius:28px;padding:38px 34px 30px;box-shadow:var(--shadow);animation:cardIn .9s var(--ease)}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.view{animation:viewIn .55s var(--ease)}
+@keyframes viewIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.card h1{margin:0 0 6px;font-size:1.75rem;font-weight:800;letter-spacing:-.03em}
+.sub{margin:0 0 26px;color:var(--dim);font-size:.94rem;line-height:1.5}
+.stagger>*{animation:rise .6s var(--ease) both}
+.stagger>*:nth-child(1){animation-delay:.08s}.stagger>*:nth-child(2){animation-delay:.14s}.stagger>*:nth-child(3){animation-delay:.2s}.stagger>*:nth-child(4){animation-delay:.26s}.stagger>*:nth-child(5){animation-delay:.32s}.stagger>*:nth-child(6){animation-delay:.38s}
+
+/* fields */
+.field{position:relative;margin-bottom:14px}
+.field input{width:100%;height:58px;padding:22px 48px 6px 48px;border-radius:16px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-size:1rem;transition:border-color .2s,box-shadow .25s,background .2s}
+.field input:focus{outline:none;border-color:var(--accent);background:var(--card);box-shadow:0 0 0 4px rgba(255,46,147,.2)}
+.field input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px var(--field) inset;-webkit-text-fill-color:var(--text)}
+.field label{position:absolute;left:48px;top:29px;transform:translateY(-50%);color:var(--dim);pointer-events:none;font-size:.96rem;transition:all .22s var(--ease)}
+.field input:focus+label,.field input:not(:placeholder-shown)+label{top:16px;font-size:.7rem;font-weight:700;letter-spacing:.02em}
+.field input:focus+label{color:var(--accent)}
+.field .ico{position:absolute;left:16px;top:29px;transform:translateY(-50%);color:var(--dim);transition:color .2s}
+.field .ico svg{width:20px;height:20px}
+.field:focus-within .ico{color:var(--accent)}
+.eye{position:absolute;right:8px;top:29px;transform:translateY(-50%);width:40px;height:40px;border:none;background:transparent;border-radius:12px;color:var(--dim);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+.eye:hover{background:var(--field);color:var(--text)}.eye svg{width:20px;height:20px}
+.field-msg{display:none;font-size:.76rem;color:var(--danger);margin:6px 6px 0;font-weight:500}
+.field.invalid .field-msg{display:block;animation:rise .35s var(--ease)}
+.field.invalid input{border-color:var(--danger);box-shadow:0 0 0 4px var(--danger-bg)}
+.field.invalid{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.field.ok input{border-color:var(--success)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 18px;font-size:.86rem}
+.link{background:none;border:none;padding:0;color:var(--accent);font-weight:600;font-size:inherit;cursor:pointer}
+.link:hover{text-decoration:underline}
+.remember{display:flex;align-items:center;gap:9px;color:var(--dim);cursor:pointer;user-select:none}
+.remember input{position:absolute;opacity:0;pointer-events:none}
+.box{width:20px;height:20px;border-radius:7px;border:1.5px solid var(--border);background:var(--field);display:flex;align-items:center;justify-content:center;transition:all .2s var(--spring)}
+.box svg{width:12px;height:12px;color:#fff;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .3s var(--ease)}
+.remember input:checked+.box{background:var(--grad);border-color:transparent;transform:scale(1.05)}
+.remember input:checked+.box svg{stroke-dashoffset:0}
+.remember input:focus-visible+.box{outline:2px solid var(--accent);outline-offset:2px}
+
+/* strength */
+.meter{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 4px 8px}
+.meter i{height:5px;border-radius:5px;background:var(--border);transition:background .3s}
+.meter.l1 i:nth-child(-n+1){background:var(--danger)}.meter.l2 i:nth-child(-n+2){background:var(--warn)}.meter.l3 i:nth-child(-n+3){background:#84cc16}.meter.l4 i:nth-child(-n+4){background:var(--success)}
+.rules{display:flex;flex-wrap:wrap;gap:6px;margin:0 2px 14px}
+.rule{font-size:.72rem;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--field);color:var(--dim);transition:all .25s var(--ease)}
+.rule.ok{background:var(--success-bg);color:var(--success)}
+.match{font-size:.76rem;margin:-6px 6px 12px;font-weight:600;min-height:1em}
+.match.good{color:var(--success)}.match.bad{color:var(--danger)}
+
+/* button + status */
+.btn{position:relative;overflow:hidden;width:100%;height:56px;border:none;border-radius:16px;background:var(--grad);color:#fff;font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 16px 34px -14px var(--accent);transition:transform .25s var(--spring),box-shadow .25s,filter .2s,background .3s}
+.btn::after{content:"";position:absolute;top:0;left:-70%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .7s var(--ease)}
+.btn:hover:not(:disabled)::after{left:130%}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 20px 40px -14px var(--accent)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{cursor:not-allowed;opacity:.8}
+.btn .arrow{width:18px;height:18px;transition:transform .25s var(--ease)}
+.btn:hover:not(:disabled) .arrow{transform:translateX(4px)}
+.btn .spin{display:none;width:20px;height:20px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.btn.loading .spin{display:block}.btn.loading .arrow{display:none}
+.btn.success{background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 16px 34px -14px #16a34a}
+.btn.success .spin{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status{display:none;align-items:flex-start;gap:10px;font-size:.86rem;font-weight:500;line-height:1.45;padding:12px 14px;border-radius:14px;margin-bottom:14px}
+.status svg{width:18px;height:18px;flex-shrink:0;margin-top:1px}
+.status.visible{display:flex;animation:rise .4s var(--ease)}
+.status.error{color:var(--danger);background:var(--danger-bg)}.status.ok{color:var(--success);background:var(--success-bg)}
+.switch{text-align:center;margin:22px 0 0;font-size:.9rem;color:var(--dim)}
+.back{display:inline-flex;align-items:center;gap:6px;margin-bottom:18px}
+.back svg{width:16px;height:16px}
+.sent{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:6px 0 4px}
+.sent .big{width:64px;height:64px;border-radius:50%;background:var(--success-bg);color:var(--success);display:flex;align-items:center;justify-content:center;margin-bottom:8px;animation:pop .6s var(--spring)}
+.sent .big svg{width:30px;height:30px}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+
+/* mobile */
+@media (max-width:900px){
+ .auth{grid-template-columns:1fr}
+ .hero{padding:26px 24px 84px;gap:0}
+ .hero-main,.hero-foot{display:none}
+ .panel{padding:0 14px 28px;margin-top:-54px;position:relative;z-index:2;align-items:flex-start}
+ .card{padding:30px 22px 24px;border-radius:26px}
+ .card h1{font-size:1.5rem}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.feats li,.stagger>*{opacity:1}}
+
+</style>
+<style>/* refined look */
+:root{--bg:#08080c;--accent:#ff3d8f;--grad:linear-gradient(135deg,#ff3d8f,#8b5cf6)}
+body{background:radial-gradient(800px 600px at 85% 10%,rgba(139,92,246,.20),transparent 60%),radial-gradient(700px 600px at 70% 100%,rgba(255,61,143,.16),transparent 60%),var(--bg)}
+.panel{background:transparent}
+.card{background:rgba(22,22,30,.72);border:1px solid rgba(255,255,255,.10);border-radius:24px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 40px 90px -35px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.07)}
+.card h1{font-size:2rem;letter-spacing:-.04em}
+.field input{border-radius:14px;border-width:1px;background:rgba(255,255,255,.04);font-size:16px}
+.field input:focus{background:rgba(255,255,255,.07);box-shadow:0 0 0 4px rgba(139,92,246,.25);border-color:#a78bfa}
+.btn{border-radius:14px;box-shadow:0 18px 36px -18px #8b5cf6;letter-spacing:.01em}
+@media (max-width:900px){
+ .auth{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+ .hero{flex:none;padding:calc(22px + env(safe-area-inset-top)) 22px 18px;background:transparent;border:0}
+ .hero .hero-main,.hero .hero-foot,.hero .blob{display:none}
+ .panel{flex:1;align-items:flex-end;margin:0;padding:0 14px calc(20px + env(safe-area-inset-bottom))}
+ .card{margin:0 auto;padding:28px 20px 22px}
+}
+
+</style>
+<style>/* readable button contrast */
+:root{--grad:linear-gradient(135deg,#d0176b,#6d3fe0)}
+.legal-row{text-align:center;font-size:.78rem;margin:14px 0 0;color:var(--dim)}
+@media (max-width:900px){.auth{display:flex;flex-direction:column}.hero{flex:none}.panel{flex:1;align-items:flex-end}}
+</style>
+<link rel="stylesheet" href="auth-theme.css">
+</head>
+<body>
+<main class="auth">
+<section class="hero" aria-hidden="false">
+  <div class="brand"><span class="logo"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#16161c"/><rect x="9.5" y="21.5" width="45" height="21" rx="10.5" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M16.5 32h10" stroke="#ff2e93" stroke-width="3.4" stroke-linecap="round"/><circle cx="44" cy="32" r="7.6" fill="#16161c" stroke="#ff2e93" stroke-width="3.2"/><path d="M40.4 32.3l2.6 2.7 4.9-5.5" fill="none" stroke="#ff2e93" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="wm">switch<b>flow</b></span></div>
+  <div class="hero-main">
+    <h2>Get more done,<br>beautifully.</h2>
+    <p class="lead">Log in to pick up right where you left off. Your tasks, notes and settings are always in sync.</p>
+  </div>
+  <div class="hero-foot">&copy; 2026 switchflow. All Rights Reserved</div>
+</section>
+<section class="panel">
+  <div class="card">
+    <div id="view-login" class="view">
+      <h1>Welcome back</h1>
+      <p class="sub">Log in to your switchflow account.</p>
+      <form id="login-form" novalidate class="stagger">
+        <div class="field" id="f-email">
+          <input type="email" id="login-email" placeholder=" " autocomplete="email" autocapitalize="off" spellcheck="false" required>
+          <label for="login-email">Email address</label>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span>
+          <span class="field-msg"></span>
+        </div>
+        <div class="field" id="f-pass">
+          <input type="password" id="login-password" placeholder=" " autocomplete="current-password" required>
+          <label for="login-password">Password</label>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+          <button type="button" class="eye" data-for="login-password" aria-label="Show password"></button>
+          <span class="field-msg"></span>
+        </div>
+        <div class="row">
+          <label class="remember"><input type="checkbox" id="remember" checked><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Keep me signed in</label>
+          <button type="button" class="link" id="forgot-btn">Forgot password?</button>
+        </div>
+        <div id="status" class="status" role="alert"></div>
+        <button type="submit" class="btn" id="login-btn"><span class="spin"></span><span class="btn-label">Log in</span></button>
+      </form>
+      <p class="switch">New to switchflow? <a href="sign-up.html">Create an account</a></p>
+      <p class="legal-row"><a href="terms.html">Terms</a> · <a href="policy.html">Privacy</a> · <a href="billing.html">Refunds</a> · <a href="cookies.html">Cookies</a></p>
+    </div>
+
+    <div id="view-reset" class="view" hidden>
+      <button type="button" class="link back" id="back-btn">Back to log in</button>
+      <div id="reset-form-wrap">
+        <h1>Reset password</h1>
+        <p class="sub">Enter your email and we'll send you a link to choose a new password.</p>
+        <form id="reset-form" novalidate>
+          <div class="field" id="f-reset">
+            <input type="email" id="reset-email" placeholder=" " autocomplete="email" autocapitalize="off" spellcheck="false" required>
+            <label for="reset-email">Email address</label>
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span>
+            <span class="field-msg"></span>
+          </div>
+          <div id="reset-status" class="status" role="alert"></div>
+          <button type="submit" class="btn" id="reset-btn"><span class="spin"></span><span class="btn-label">Send reset link</span></button>
+        </form>
+      </div>
+      <div id="reset-sent" class="sent" hidden>
+        <div class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h1>Check your inbox</h1>
+        <p class="sub" id="reset-sent-text" style="margin-bottom:0"></p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDwBQU4F6FIi1MMkux4i-QLeaRjmnx1uSc",
+  authDomain: "jgn-263.firebaseapp.com",
+  projectId: "jgn-263",
+  storageBucket: "jgn-263.firebasestorage.app",
+  messagingSenderId: "275400647890",
+  appId: "1:275400647890:web:64d596e69ee471d122f90b"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const $ = (id) => document.getElementById(id);
+const EYE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`, EYE_OFF = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>`;
+const ALERT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>`, OKC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>`;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+let holdRedirect = false;   // true while a sign-in / sign-up is finishing, so we control the redirect
+
+function setStatus(el, msg, type) {
+  if (!msg) { el.className = "status"; el.innerHTML = ""; return; }
+  el.className = "status visible " + (type || "error");
+  el.innerHTML = (type === "ok" ? OKC : ALERT) + "<span></span>";
+  el.querySelector("span").textContent = msg;
+}
+function setFieldError(field, msg) {
+  field.classList.remove("invalid"); void field.offsetWidth;
+  if (msg) { field.classList.add("invalid"); field.querySelector(".field-msg").textContent = msg; field.querySelector("input").focus(); }
+}
+function clearField(field) { field.classList.remove("invalid"); }
+function setLoading(btn, loading, label) {
+  btn.disabled = loading; btn.classList.toggle("loading", loading);
+  btn.querySelector(".btn-label").textContent = label;
+}
+function succeed(btn, label) {
+  btn.classList.remove("loading"); btn.classList.add("success");
+  btn.querySelector(".btn-label").textContent = label;
+}
+function wireEye(btn) {
+  const input = $(btn.dataset.for);
+  btn.innerHTML = EYE;
+  btn.onclick = () => {
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    btn.innerHTML = show ? EYE_OFF : EYE;
+    btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    input.focus();
+  };
+}
+document.querySelectorAll(".eye").forEach(wireEye);
+document.querySelectorAll(".field input").forEach(i => i.addEventListener("input", () => clearField(i.closest(".field"))));
+
+const viewLogin = $("view-login"), viewReset = $("view-reset");
+function show(view) {
+  [viewLogin, viewReset].forEach(v => { v.hidden = v !== view; });
+  view.style.animation = "none"; void view.offsetWidth; view.style.animation = "";
+}
+$("forgot-btn").onclick = () => {
+  $("reset-email").value = $("login-email").value;
+  $("reset-form-wrap").hidden = false; $("reset-sent").hidden = true; setStatus($("reset-status"), "");
+  show(viewReset); $("reset-email").focus();
+};
+$("back-btn").onclick = () => show(viewLogin);
+
+function loginError(e) {
+  switch (e.code) {
+    case "auth/invalid-email": return "That email address doesn't look right.";
+    case "auth/user-disabled": return "This account has been disabled.";
+    case "auth/user-not-found": case "auth/wrong-password": case "auth/invalid-credential": return "Incorrect email or password.";
+    case "auth/too-many-requests": return "Too many attempts. Please wait a moment and try again.";
+    case "auth/network-request-failed": return "Network error — check your connection and try again.";
+    default: return "Something went wrong. Please try again.";
+  }
+}
+
+$("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = $("login-email").value.trim(), password = $("login-password").value;
+  setStatus($("status"), "");
+  if (!EMAIL_RE.test(email)) { setFieldError($("f-email"), email ? "Enter a valid email address." : "Please enter your email."); return; }
+  if (!password) { setFieldError($("f-pass"), "Please enter your password."); return; }
+  const btn = $("login-btn");
+  setLoading(btn, true, "Logging in…");
+  holdRedirect = true;
+  try {
+    await auth.setPersistence($("remember").checked ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION);
+    await auth.signInWithEmailAndPassword(email, password);
+    succeed(btn, "Welcome back!");
+    setTimeout(() => { window.location.href = "index.html"; }, 650);
+  } catch (err) {
+    holdRedirect = false;
+    setLoading(btn, false, "Log in");
+    setStatus($("status"), loginError(err));
+  }
+});
+
+$("reset-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = $("reset-email").value.trim();
+  setStatus($("reset-status"), "");
+  if (!EMAIL_RE.test(email)) { setFieldError($("f-reset"), email ? "Enter a valid email address." : "Please enter your email."); return; }
+  const btn = $("reset-btn");
+  setLoading(btn, true, "Sending…");
+  try {
+    await auth.sendPasswordResetEmail(email);
+    $("reset-sent-text").textContent = "If an account exists for " + email + ", a password reset link is on its way. It may take a minute to arrive. Check your spam folder too.";
+    $("reset-form-wrap").hidden = true; $("reset-sent").hidden = false;
+  } catch (err) {
+    const msg = err.code === "auth/invalid-email" ? "That email address doesn't look right."
+      : err.code === "auth/too-many-requests" ? "Too many requests. Please wait a moment and try again."
+      : err.code === "auth/network-request-failed" ? "Network error — check your connection and try again."
+      : "Couldn't send the reset email. Please try again.";
+    setStatus($("reset-status"), msg);
+  } finally { setLoading(btn, false, "Send reset link"); }
+});
+
+// Already signed in? Go straight to the app.
+auth.onAuthStateChanged(user => { if (user && !holdRedirect) window.location.href = "index.html"; });
+
+</script>
+<script src="auth-extra.js"></script>
+</body>
+</html>
